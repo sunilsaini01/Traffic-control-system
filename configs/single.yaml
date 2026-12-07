@@ -1,1 +1,54 @@
-# single config
+# Single junction settings (Week 1).
+# These are starting engineering choices, NOT tuned or measured values.
+
+network:
+  net_file: networks/single/single-intersection.net.xml
+  original_route_file: networks/single/single-intersection-vhvh.rou.xml
+  tls_id: t
+
+# incoming edge -> role
+# N-S carries ~4x more traffic than E-W in the original SUMO-RL route file,
+# so N-S is the main road and E-W is the side road.
+approaches:
+  n_t: main
+  s_t: main
+  e_t: side
+  w_t: side
+
+# the side-road detector that will fail in Week 2
+affected_approach: w_t
+
+sim:
+  step_length_s: 1
+  demand_window_s: 900   # vehicles are generated only in [0, 900)
+  recovery_s: 300        # extra time with no new vehicles so queues can clear
+
+demand:
+  # vehicles per hour for each route (route ids come from the original route file)
+  # main approaches: 450 veh/h each, side approaches: 90 veh/h each
+  route_rates_vph:
+    route_ns: 360
+    route_nw: 45
+    route_ne: 45
+    route_sn: 360
+    route_se: 45
+    route_sw: 45
+    route_ew: 70
+    route_en: 10
+    route_es: 10
+    route_we: 70
+    route_wn: 10
+    route_ws: 10
+
+fixed_time:
+  # [phase index, duration in seconds], same legal phases as the network program
+  # 0 = N-S green, 2 = N-S left green, 4 = E-W green, 6 = E-W left green, odd = yellow
+  schedule:
+    - [0, 33]
+    - [1, 2]
+    - [2, 6]
+    - [3, 2]
+    - [4, 33]
+    - [5, 2]
+    - [6, 6]
+    - [7, 2]
