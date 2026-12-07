@@ -5,7 +5,8 @@
 M.Sc. AI & ML Capstone Project, IIIT Lucknow
 Student: Sunil Kumar (MSA25001) | Supervisor: Dr. Saurabh Shukla
 
-> **Status:** Week 1 (setup and first simulation). No training or experiments have been done yet.
+> **Status:** Week 1 done (simulation, logging, reproducible demand, fixed-time baseline).
+> No sensor outage, RL training or real experiments have been done yet.
 > All numbers in this README marked "target" or "paper" are **not** my results.
 
 ---
@@ -83,7 +84,18 @@ Found by running `scripts/smoke_traci.py` (full output in [docs/network_inventor
 | 6 | 6 | `rrrrrGrrrrrG` | East–West turn green |
 | 7 | 2 | `rrrrryrrrrry` | yellow |
 
-Main road / side road choice: **not decided yet** (to be decided after watching SUMO-GUI).
+### Main road and side road (decided)
+
+The original SUMO-RL route file sends about **1000 veh/h per N–S approach** but only about **250 veh/h per E–W approach**.
+So I chose:
+
+| Role | Approaches (incoming edges) |
+|---|---|
+| **Main road** | `n_t` (from north), `s_t` (from south) |
+| **Side road** | `e_t` (from east), `w_t` (from west) |
+| **Detector that will fail (Week 2)** | `w_t` (west side approach) |
+
+This is set in `configs/single.yaml` and can be changed there.
 
 ---
 
@@ -156,7 +168,9 @@ Capstone_Project/
 │   ├── demand/                <- generated route files
 │   └── outages/               <- outage schedules
 ├── traffic_rl/                <- main Python package
+│   ├── config.py              <- load yaml settings
 │   ├── sim.py                 <- TraCI session and clock
+│   ├── runner.py              <- run one episode and save all logs
 │   ├── demand.py              <- generate same traffic for all controllers
 │   ├── sensors.py             <- sensor cache + outage simulation
 │   ├── signals.py             <- safe phase changes
@@ -240,6 +254,37 @@ py -3.11 -m venv .venv
 
 ## 8. Other commands that work right now
 
+### Run the fixed-time baseline (Week 1)
+
+```powershell
+# 1. make the traffic for one demand seed (same cars for every controller)
+.\.venv\Scripts\python.exe scripts\generate_scenarios.py --seed 1000
+
+# 2. run the fixed-time controller on it (900 s traffic + 300 s recovery)
+.\.venv\Scripts\python.exe scriptsun_baseline.py --demand-seed 1000
+
+# same thing but watch it in sumo-gui
+.\.venv\Scripts\python.exe scriptsun_baseline.py --demand-seed 1000 --run-id gui_test --gui
+```
+
+Each run saves its own folder `outputs/<run_id>/`:
+
+| File | What is inside |
+|---|---|
+| `manifest.json` | seeds, SUMO + Python version, git commit, config hash, route hash, runtime |
+| `evaluator.csv` | every second, every approach: true queue (stopped cars), cars on approach, insertion backlog |
+| `phases.csv` | every second: requested phase, displayed phase, signal state string |
+| `vehicle_waits.csv` | every car: approach, entry time, crossing time, arrival time, total stopped seconds |
+| `summary.csv` | side P95 wait, main mean wait, throughput, queues, unfinished cars, teleports |
+
+### Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+### Smoke test
+
 **Connect Python to SUMO and print lanes and phases:**
 
 ```powershell
@@ -261,15 +306,34 @@ sumo -n networks/single/single-intersection.net.xml -r networks/single/single-in
 - [x] Got the real starter network and route XML from SUMO-RL
 - [x] Python connects to SUMO with TraCI and prints real IDs and phases
 - [x] Headless run finishes and writes trip info
-- [ ] Watch in GUI and choose main road / side road
-- [ ] Logging of queues, phases and vehicle waits
-- [ ] Reproducible demand generation (busy main, quiet side)
-- [ ] Same seed gives same logs
+- [x] Choose main road / side road (N–S main, E–W side, `w_t` detector will fail)
+- [x] Logging of queues, phases and vehicle waits (`traffic_rl/evaluator.py`)
+- [x] Reproducible demand generation, 450 veh/h per main approach, 90 per side (`traffic_rl/demand.py`)
+- [x] Fixed-time controller that only uses the clock (`traffic_rl/controllers/fixed_time.py`)
+- [x] Same seed gives byte-identical logs (checked by test and by two real runs)
+- [x] 21 tests passing (`tests/`)
+
+### Week 1 first baseline run (one seed, sanity check only)
+
+Fixed-time, demand seed 1000, SUMO seed 42, 900 s demand + 300 s recovery, **no outage**.
+This is one healthy run to check the pipeline works, **not** an experiment result.
+
+| Metric | Value |
+|---|---:|
+| Vehicles generated | 283 (240 main, 43 side) |
+| Side-road P95 stopped wait | 44.7 s |
+| Side-road max stopped wait | 62.0 s |
+| Main-road mean stopped wait | 18.6 s |
+| Completed trips in demand window | 275 (1100 veh/h) |
+| Unfinished trips / teleports | 0 / 0 |
+| Mean queue per approach | 1.06 vehicles |
+| Wall-clock runtime | about 5 s |
 
 ### Week 2 – Sensor outage + baselines
 - [ ] Sensor cache and outage gate
 - [ ] Safe phase manager
-- [ ] Fixed-time and queue-timer controllers
+- [ ] Queue + red-time timer controller (fixed-time is done)
+- [ ] Outage cohort for side-road P95
 - [ ] Unit tests
 
 ### Week 3 – Single-junction PPO
@@ -287,6 +351,8 @@ sumo -n networks/single/single-intersection.net.xml -r networks/single/single-in
 | 2026-12-07 | SUMO installer got stuck on admin prompt, so installed SUMO 1.29.0 from the zip instead. Set `SUMO_HOME` and PATH. |
 | 2026-12-07 | Cloned SUMO-RL, copied the single-intersection network. Wrote `smoke_traci.py`, found traffic light `t` with 4 roads and 8 phases. |
 | 2026-12-07 | Pushed the first version to GitHub. Wrote this README with the idea, SUMO background and GUI steps. |
+| 2026-12-07 | Chose N–S as main road and E–W as side road (from the route file traffic). Wrote config, SUMO session, demand generator, evaluator, metrics and fixed-time controller. |
+| 2026-12-07 | Wrote 21 tests (demand, metrics, fixed-time, reproducibility with real SUMO). All pass. First fixed-time baseline run done; repeated run gives identical logs. |
 
 ---
 
