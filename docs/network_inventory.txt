@@ -1,0 +1,24 @@
+﻿Traffic lights: ('t',)
+Signal: t Controlled lanes: ['e_t_0', 'e_t_1', 'n_t_0', 'n_t_1', 's_t_0', 's_t_1', 'w_t_0', 'w_t_1']
+Controlled links: ((('n_t_0', 't_w_0', ':t_0_0'),), (('n_t_0', 't_s_0', ':t_1_0'),), (('n_t_1', 't_e_1', ':t_2_0'),), (('e_t_0', 't_n_0', ':t_3_0'),), (('e_t_0', 't_w_0', ':t_4_0'),), (('e_t_1', 't_s_1', ':t_5_0'),), (('s_t_0', 't_e_0', ':t_6_0'),), (('s_t_0', 't_n_0', ':t_7_0'),), (('s_t_1', 't_w_1', ':t_8_0'),), (('w_t_0', 't_s_0', ':t_9_0'),), (('w_t_0', 't_e_0', ':t_10_0'),), (('w_t_1', 't_n_1', ':t_11_0'),))
+Program: 0 type: 0
+  0 33.0 GGrrrrGGrrrr
+  1 2.0 yyrrrryyrrrr
+  2 6.0 rrGrrrrrGrrr
+  3 2.0 rryrrrrryrrr
+  4 33.0 rrrGGrrrrGGr
+  5 2.0 rrryyrrrryyr
+  6 6.0 rrrrrGrrrrrG
+  7 2.0 rrrrryrrrrry
+Time: 10.0 Vehicles: 12 Arrived: 0 Phase: 0
+Time: 20.0 Vehicles: 18 Arrived: 0 Phase: 0
+Time: 30.0 Vehicles: 20 Arrived: 0 Phase: 0
+Time: 40.0 Vehicles: 26 Arrived: 1 Phase: 2
+Time: 50.0 Vehicles: 28 Arrived: 0 Phase: 4
+Time: 60.0 Vehicles: 24 Arrived: 1 Phase: 4
+Time: 70.0 Vehicles: 26 Arrived: 0 Phase: 4
+Time: 80.0 Vehicles: 38 Arrived: 0 Phase: 6
+Time: 90.0 Vehicles: 44 Arrived: 0 Phase: 0
+Time: 100.0 Vehicles: 46 Arrived: 0 Phase: 0
+Time: 110.0 Vehicles: 46 Arrived: 1 Phase: 0
+Time: 120.0 Vehicles: 39 Arrived: 1 Phase: 1
