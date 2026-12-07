@@ -1,0 +1,11 @@
+traci
+sumolib
+numpy
+pandas
+matplotlib
+pytest
+pyyaml
+sumo-rl
+stable-baselines3
+gymnasium
+tensorboard

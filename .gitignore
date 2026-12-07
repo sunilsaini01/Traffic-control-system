@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/*
+!outputs/.gitkeep
+*.zip
+*.pt
+*.tfevents*
+.vscode/
+
+# reference pdfs and notes (not for public repo)
+Additional_info/
